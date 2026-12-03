@@ -385,10 +385,10 @@ List<Object?> buildBasicBootCommands({
     if (index == 0) {
       text('RHINE LAB', 59, 115.425, 50.75, weight: 'bold', tracking: 1);
     } else if (index == 1) {
-      text('MUSIC DATABASE', 59, 169, 22, weight: 'demibold', tracking: 1.7);
+      text('ARCHIVE TERMINAL', 59, 169, 22, weight: 'demibold', tracking: 1.7);
     } else {
       fill(59, 212, 300, 0.65, ink);
-      text('INDEX / COLLECTION / TRACK', 59, 228, 11, tracking: 1.2);
+      text('PROTOCOL / ACCESS / ARCHIVE', 59, 228, 11, tracking: 1.2);
     }
     restore();
   }
@@ -403,7 +403,7 @@ List<Object?> buildBasicBootCommands({
       295 * frame.poweredLetterCount / 19,
       35,
     ]);
-    text('POWERED BY', width - 354, 947, 19);
+    text('OPERATED BY', width - 354, 947, 19);
     text('RHINE LAB', width - 218, 947, 19, weight: 'bold');
     fill(width - 84, 955, 25, 6, ink);
     restore();
