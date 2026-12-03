@@ -51,7 +51,7 @@ const double kEnterSystemRightInset = 261;
 const double kEnterSystemTop = 994;
 const double kEnterSystemWidth = 202;
 const double kEnterSystemHeight = 40;
-const String kEnterSystemLabel = 'ENTER SYSTEM ↗';
+const String kEnterSystemLabel = 'ENTER TERMINAL ↗';
 const String kEnterSystemAction = 'skip';
 const double kEnterSystemTextSize = 14;
 
