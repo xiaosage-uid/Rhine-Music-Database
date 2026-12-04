@@ -8,6 +8,7 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+
 import 'package:flutter/material.dart';
 
 import '../hud/protocol/hud_frame.dart';
@@ -16,8 +17,9 @@ import '../hud/text/art_run.dart';
 import '../hud/text/glyph_font.dart';
 import '../ui/pages/boot_page.dart';
 import 'basic_hud_resources.dart';
+import 'endfield_boot_plate.dart';
 
-// 1) logo 轮廓（Qt/src/NativeHudBoot.cpp:12-149 的 contour / contourSegment）
+// 1) logo 轮廓（Qt/src/NativeHudBoot.cpp:15432-149 的 contour / contourSegment）
 
 /// Qt/src/NativeHudBoot.cpp:16-19 的闭合轮廓（RHINE 的 R 与 H 连成的那条）。
 const String _kLogoContour =
@@ -509,57 +511,21 @@ class BasicStartupView extends StatefulWidget {
 }
 
 class _BasicStartupViewState extends State<BasicStartupView> {
-  late final StopwatchBootClock _clock = StopwatchBootClock();
-  late final BootController _controller = BootController(
-    clock: _clock,
-    tracks: widget.tracks,
-    gateSeconds: widget.gateSeconds,
-    themeDark: widget.dark,
-  );
   bool _handedOff = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.start();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   void _handoff(BootHandoff handoff) {
     if (_handedOff) {
       return;
     }
     _handedOff = true;
-    // 交割只表示"页面看完了"，相位由宿主决定（Qt 的 detail/archive 分别对应详情/资料库）；
-    // 这里不碰播放器、不碰队列。
     widget.onHandoff();
   }
 
   @override
   Widget build(BuildContext context) {
-    // 曲线源归 controller 所有（未注入时它自己建 AssetBootTrackSource 并载入
-    // Assets/animation/boot-tracks.json）：glyph 层与 scan 层必须看同一份，
-    // 否则 logo 描边和扫描弧会各用一套时间。
-    final BootTrackSource tracks = _controller.tracks;
-    return BootPage(
-      controller: _controller,
-      clock: _clock,
-      tracks: tracks,
-      themeDark: widget.dark,
-      onHandoff: _handoff,
-      hudBuilder: (BuildContext context, BootFrame frame) {
-        return BasicBootGlyphLayer(
-          frame: frame,
-          ports: widget.ports,
-          dark: widget.dark,
-          tracks: tracks,
-        );
-      },
+    return EndfieldBootPlate(
+      ink: widget.dark ? kBootInkDark : const Color(0xFFE9E6DC),
+      onDone: () => _handoff(BootHandoff.detail),
     );
   }
 }
