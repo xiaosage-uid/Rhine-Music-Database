@@ -38,6 +38,13 @@ const Color kEndfieldFoot = Color(0xFF3D403B);
 /// 原型设计网格宽。所有 px 常量都写在这个基准上。
 const double kEndfieldDesignWidth = 393;
 
+/// 开屏字体家族。
+///
+/// 钉死 Roboto（Flutter 在 Android 上的内置家族），不继承主 HUD 的 `RhineMiSans`
+/// —— 那套 OTF 的真实字形是衬线，与原型 Arial Black 的超粗无衬线不是一回事。
+/// 若以后换成真正的 MiSans Heavy（无衬线），把这里改成对应 family 即可，其余代码不动。
+const String _kPlateFontFamily = 'Roboto';
+
 // 时间轴（毫秒），与原型 script 里的 DUR / WIPE_MS / EXIT_MS 一一对应。
 const double _kFillMs = 1750;
 const double _kWipeMs = 520;
@@ -87,10 +94,22 @@ class _EndfieldBootPlateState extends State<EndfieldBootPlate>
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: kEndfieldPlateBackground,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints box) {
+    // 字体必须显式钉死，不能继承。
+    //
+    // 主 HUD 的 DefaultTextStyle 指向 `RhineMiSans`（Assets/fonts/RhineMiSans-*.otf），
+    // 那套 OTF 的实际字形是**衬线体**（项目 HUD 的档案感设定）。开屏原型用的是
+    // Arial Black 那类超粗无衬线，继承过来会变成衬线，和定稿稿完全不是一回事。
+    // Roboto 是 Flutter 在 Android 上的内置家族，一定命中，不会落到 serif。
+    return DefaultTextStyle(
+      style: const TextStyle(
+        fontFamily: _kPlateFontFamily,
+        color: kEndfieldInk,
+        decoration: TextDecoration.none,
+      ),
+      child: ColoredBox(
+        color: kEndfieldPlateBackground,
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) {
           final double width = box.maxWidth.isFinite ? box.maxWidth : 393;
           final double height = box.maxHeight.isFinite ? box.maxHeight : 850;
           final double s = width / kEndfieldDesignWidth;
@@ -123,7 +142,8 @@ class _EndfieldBootPlateState extends State<EndfieldBootPlate>
               );
             },
           );
-        },
+          },
+        ),
       ),
     );
   }
@@ -267,7 +287,7 @@ class _Meter extends StatelessWidget {
   }
 }
 
-/// 字标块：kicker + ARCHIVE / TERMINAL + 明细三行 + 方块矩阵 + tag。
+/// 字标块：END / FIELD 两行大字 + 明细三行 + 方块矩阵 + tag。
 class _Brand extends StatelessWidget {
   const _Brand({required this.s, required this.accent});
 
@@ -280,22 +300,12 @@ class _Brand extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
-          'RHINE LAB. LLC.',
-          style: TextStyle(
-            color: kEndfieldInk.withValues(alpha: 0.95),
-            fontSize: 10 * s,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 2.6 * s,
-          ),
-        ),
-        SizedBox(height: 5.5 * s),
-        // 大字左沿比 kicker 略外扩（原型 margin-left:-.055em），
-        // 让 A 的尖端和上方字母的竖笔对齐。
+        // 大字左沿比整块略外扩（原型 margin-left:-.055em），
+        // 让 E / F 的竖笔和下方明细文字对齐。
         Transform.translate(
           offset: Offset(-2.53 * s, 0),
           child: Text(
-            'ARCHIVE',
+            'END',
             style: TextStyle(
               color: kEndfieldInk,
               fontSize: 46 * s,
@@ -308,7 +318,7 @@ class _Brand extends StatelessWidget {
         Transform.translate(
           offset: Offset(-2.53 * s, 0),
           child: Text(
-            'TERMINAL',
+            'FIELD',
             style: TextStyle(
               color: kEndfieldInk,
               fontSize: 46 * s,

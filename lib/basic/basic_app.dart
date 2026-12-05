@@ -2019,14 +2019,22 @@ class _BasicShellState extends State<_BasicShell>
                     // 输入层必须挂在窗口级（见 _textInput），所以这里只接管那份引用。
                     surface = _popScope(
                       state,
-                      PortraitStage(
-                        child: Builder(
-                          builder: (BuildContext inner) {
-                            _adoptPortraitGeometry(
-                              StageGeometryScope.of(inner),
-                            );
-                            return _surface(state);
-                          },
+                      ColoredBox(
+                        // 开屏深色必须垫在 PortraitStage **外面**：舞台只覆盖安全区
+                        // （portrait_stage.dart:22-30 的 stageHeight 约定），板底画在
+                        // 里面就只能在内容区，状态栏/导航栏位置露出的仍是窗口底色。
+                        color: _startupPageOpen
+                            ? kEndfieldPlateBackground
+                            : Colors.transparent,
+                        child: PortraitStage(
+                          child: Builder(
+                            builder: (BuildContext inner) {
+                              _adoptPortraitGeometry(
+                                StageGeometryScope.of(inner),
+                              );
+                              return _surface(state);
+                            },
+                          ),
                         ),
                       ),
                     );
@@ -2340,13 +2348,8 @@ class _BasicShellState extends State<_BasicShell>
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        // 开屏期间铺满整窗的板底色。
-        //
-        // 必须放在最底下单独一层：HUD 舞台不含上下安全区
-        // （lib/ui/layout/portrait_stage.dart:22-30 的 stageHeight 约定），
-        // 深色开屏板只盖得住内容区，状态栏和导航栏位置会露出窗口底色（主界面米白），
-        // 屏幕上就是上下两条白边。这一层走的是窗口坐标，不受舞台 Padding 限制。
-        if (startupOpen) const ColoredBox(color: kEndfieldPlateBackground),
+        // 开屏整窗底色不在这里铺。这个 Stack 位于 PortraitStage 内部，
+        // 只能覆盖内容区；正确位置是 PortraitStage 外面那一层（见 _surface 装配处）。
         if (startupOpen)
           Builder(
             builder: (BuildContext inner) => _sceneOnly(
