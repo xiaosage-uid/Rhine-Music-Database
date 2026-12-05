@@ -82,6 +82,17 @@ flutter:
     # 平台 descriptor（schemaVersion 2，Qt ProviderRegistry 的真值文件）。
     # Flutter 侧只读这两份 JSON 来建平台表；插件 manifest 走插件目录，不进包。
     - MusicBridge/plugins/descriptors/
+      # 开屏字标专用超粗无衬线（Archivo Black，SIL OFL 1.1）。
+  #
+  # 为什么走 pubspec 而不是像 RhineMiSans 那样用 FontLoader 运行时注册：
+  # 开屏板是第一帧就要显示的东西，而 FontLoader 在 BasicHudResources.load()
+  # 里走异步，加载完成前开屏已经跑了一半，会闪一帧 fallback 的衬线字形。
+  # pubspec 的 fonts 段是构建期写进 AssetManifest 的，引擎启动即可用。
+  fonts:
+    - family: EndfieldDisplay
+      fonts:
+        - asset: Assets/fonts/ArchivoBlack-Regular.ttf
+
 
   # To add assets to your application, add an assets section, like this:
   # assets:

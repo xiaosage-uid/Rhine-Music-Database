@@ -40,10 +40,13 @@ const double kEndfieldDesignWidth = 393;
 
 /// 开屏字体家族。
 ///
-/// 钉死 Roboto（Flutter 在 Android 上的内置家族），不继承主 HUD 的 `RhineMiSans`
-/// —— 那套 OTF 的真实字形是衬线，与原型 Arial Black 的超粗无衬线不是一回事。
-/// 若以后换成真正的 MiSans Heavy（无衬线），把这里改成对应 family 即可，其余代码不动。
-const String _kPlateFontFamily = 'Roboto';
+/// `EndfieldDisplay` 在 pubspec.yaml 的 `fonts:` 段注册，指向
+/// Assets/fonts/ArchivoBlack-Regular.ttf（SIL OFL 1.1，Arial Black 的开源等价物）。
+///
+/// 不能继承主 HUD 的 `RhineMiSans`——那套 OTF 的真实字形是衬线。
+/// 也不能依赖系统族名（`Roboto` / `sans-serif`）：国产 ROM 普遍删掉 Roboto，
+/// 按族名精确匹配失败后会 fallback 到 Noto Serif，开屏大字就变回衬线体。
+const String _kPlateFontFamily = 'EndfieldDisplay';
 
 // 时间轴（毫秒），与原型 script 里的 DUR / WIPE_MS / EXIT_MS 一一对应。
 const double _kFillMs = 1750;
