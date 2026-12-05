@@ -88,6 +88,7 @@ import 'basic_settings_view.dart';
 import 'basic_settings_portrait.dart';
 import 'basic_settings_window.dart';
 import 'basic_startup_view.dart';
+import 'endfield_boot_plate.dart';
 import '../plugin/plugin_models.dart';
 import '../plugin/plugin_manager.dart';
 import '../provider/provider_assets.dart';
@@ -2339,6 +2340,13 @@ class _BasicShellState extends State<_BasicShell>
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
+        // 开屏期间铺满整窗的板底色。
+        //
+        // 必须放在最底下单独一层：HUD 舞台不含上下安全区
+        // （lib/ui/layout/portrait_stage.dart:22-30 的 stageHeight 约定），
+        // 深色开屏板只盖得住内容区，状态栏和导航栏位置会露出窗口底色（主界面米白），
+        // 屏幕上就是上下两条白边。这一层走的是窗口坐标，不受舞台 Padding 限制。
+        if (startupOpen) const ColoredBox(color: kEndfieldPlateBackground),
         if (startupOpen)
           Builder(
             builder: (BuildContext inner) => _sceneOnly(

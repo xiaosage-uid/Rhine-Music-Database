@@ -523,8 +523,9 @@ class _BasicStartupViewState extends State<BasicStartupView> {
 
   @override
   Widget build(BuildContext context) {
+    // 开屏始终用信号黄 + 深色板，不跟随 dark/light 主题：
+    // 终末地开屏是高饱和强调色块，跟着主题变会失去辨识度。
     return EndfieldBootPlate(
-      ink: widget.dark ? kBootInkDark : const Color(0xFFE9E6DC),
       onDone: () => _handoff(BootHandoff.detail),
     );
   }
